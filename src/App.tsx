@@ -5,6 +5,7 @@ import { RouterProvider } from "react-router-dom";
 import { createBrowserRouter } from '@datadog/browser-rum-react/react-router-v6'
 import { Play } from "./Play/Play";
 import { PageBoard } from "./PageBoard/PageBoard";
+import { PageRandom } from "./PageRandom/PageRandom";
 import { PageHost } from "./PageHost/PageHost";
 import { datadogRum } from '@datadog/browser-rum';
 import { reactPlugin } from '@datadog/browser-rum-react';
@@ -44,6 +45,10 @@ const router = createBrowserRouter([
     path: "/board",
     element: <Home tab="board" />,
   },
+  {
+    path: "/random",
+	element: <PageRandom />,
+  }
 ]);
 
 function App() {
