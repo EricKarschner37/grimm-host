@@ -45,7 +45,6 @@ const PageBoard = ({ lobbyId }: { lobbyId: string }) => {
 };
 
 interface PageBoardContentProps extends BoardProps {
-  lobbyId: string;
 }
 
 const PageBoardContent = ({
@@ -57,7 +56,7 @@ const PageBoardContent = ({
     <div className={`${BLOCK}-container`}>
       <Flex isFullWidth isFullHeight direction="column">
         <FlexItem basis={0} grow>
-          <Board gameState={gameState} socket={socket} />
+          <Board gameState={gameState} socket={socket} lobbyId={lobbyId}/>
         </FlexItem>
         <Flex
           justify="space-evenly"
@@ -84,7 +83,7 @@ const PageBoardContent = ({
               paddingTop="xs"
               paddingBottom="xs"
               onClick={socket.nextRound}
-              label="Skip Round"
+              label="Next Round"
               icon={RightArrowIcon}
             />
           )}

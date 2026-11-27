@@ -1,18 +1,21 @@
 import { Category } from "../Category/Category";
 import { BoardSocketWrapper } from "../page-board.hooks";
-import { GameState } from "../../common/types/game-state.types";
+import { GameState, Player } from "../../common/types/game-state.types";
 
 import "./board.scss";
-import { match } from "ts-pattern";
 import React from "react";
 import { Square } from "../../common/Square/Square";
 import { Cost } from "../Cost/Cost";
 import { Clue } from "../Clue/Clue";
 import { isClueShown } from "../../lib/utils/is-clue-shown";
+import { Flex } from "../../lib/Flex";
+import { useGetGame } from "../../lib/utils/hooks/use-get-game";
+import { useNavigate } from "react-router-dom";
 
 export interface BoardProps {
   gameState: GameState;
   socket: BoardSocketWrapper;
+  lobbyId: string;
 }
 
 const BLOCK = "page-board_board";
@@ -68,8 +71,37 @@ const useBoard = ({ gameState, socket }: BoardProps) =>
     return rows;
   }, [gameState.bareRound, gameState.cluesShown, socket]);
 
-export const Board = ({ gameState, socket }: BoardProps) => {
-  const board = useBoard({ gameState, socket });
+const BASE_URL = import.meta.env.VITE_API_URL;
+
+export const Board = ({ gameState, socket, lobbyId }: BoardProps) => {
+  const board = useBoard({ gameState, socket, lobbyId });
+  const { data: gameDetails } = useGetGame({
+		  lobbyId,
+  });
+  const navigate = useNavigate();
+
+  const launchNextGameCallback = React.useCallback(() => {
+		  if (!gameDetails) {
+				  return;
+		  }
+		  fetch(`${BASE_URL}/api/start/${gameDetails.j_archive_id + 1}`, {
+				  method: "POST",
+				  body: JSON.stringify({mode: gameDetails.mode}),
+		  })
+		  .then((data) => {
+				  if (data.ok) {
+						  return data.json();
+				  } else {
+						  throw new Error("Couldn't reach Jeopardy server");
+				  }
+		  })
+		  .then((obj) => {
+				  if ("lobby_id" in obj) {
+						  navigate(`/board/${String(obj.lobby_id)}`);
+				  }
+		  })
+		  .catch((reason) => console.log(reason));
+  }, [gameDetails])
 
   let mainContent: JSX.Element | null = null;
 
@@ -144,6 +176,26 @@ export const Board = ({ gameState, socket }: BoardProps) => {
         clue={gameState.clue}
       />
     );
+  }
+
+  console.log(gameState);
+
+  if (gameState.type === "complete") {
+		  const winner = Object.values(gameState.players).reduce<Player | null>((curr, player) => curr == null ? player : player.balance > curr.balance ? player : curr, null)
+		  mainContent = (
+				<Square onClick={launchNextGameCallback}>
+						<Flex
+								padding="xl"
+								direction="column"
+								justify="space-between"
+								align="center"
+						>
+								<p>Game Over</p>
+								<p>{winner ? `Congratulations ${winner.name}!!` : ""}</p>
+								<p>Click here to start the next game</p>
+						</Flex>
+				</Square>
+		  );
   }
 
   return <div style={{ height: "100%", width: "100%" }}>{mainContent}</div>;

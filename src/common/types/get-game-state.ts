@@ -11,6 +11,7 @@ export const getGameStateFromStateMessage = (
     .with("DailyDouble", () => "daily-double")
     .with("FinalClue", () => "final-clue")
     .with("FinalWager", () => "final-wager")
+	.with("Complete", () => "complete")
     .exhaustive(),
   players: payload.players,
   bareRound: payload.bare_round,

@@ -31,7 +31,8 @@ export interface GameState {
     | "board"
     | "daily-double"
     | "final-wager"
-    | "final-clue";
+    | "final-clue"
+	| "complete";
   buzzersOpen: boolean;
   buzzedPlayer: string;
   activePlayer: string;
@@ -54,7 +55,8 @@ export interface StateMessage {
     | "Board"
     | "DailyDouble"
     | "FinalWager"
-    | "FinalClue";
+    | "FinalClue"
+	| "Complete";
   buzzers_open: boolean;
   buzzed_player: string;
   active_player: string;
